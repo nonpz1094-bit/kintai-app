@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#155e75">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="勤怠メモ">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>勤怠メモ</title>
+<style>
+:root{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;color:#17212b;background:#f3f6f8}
+*{box-sizing:border-box}body{margin:0;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom);max-width:620px;margin-inline:auto}
+header{padding:22px 4px 12px}h1{font-size:25px;margin:0}header p{color:#64748b;margin:6px 0 0;font-size:13px}
+.card{background:white;border-radius:18px;padding:17px;margin:12px 0;box-shadow:0 2px 10px #0f172a0b}
+h2{font-size:17px;margin:0 0 14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-size:13px;color:#526170;margin:0 0 6px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;border:1px solid #cbd5e1;border-radius:11px;padding:12px;background:#fff;color:#17212b}
+textarea{min-height:66px;resize:vertical}.field{margin-bottom:12px}
+button{border:0;border-radius:12px;padding:13px 15px;font:600 15px inherit;cursor:pointer}
+.primary{background:#155e75;color:#fff;width:100%}.secondary{background:#e2e8f0;color:#17212b}.danger{background:#fee2e2;color:#991b1b;padding:8px 11px;font-size:13px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#f1f5f9;padding:13px;border-radius:13px}.stat small{display:block;color:#64748b}.stat strong{display:block;font-size:21px;margin-top:5px;font-variant-numeric:tabular-nums}
+.entry{border-top:1px solid #e2e8f0;padding:12px 0}.entry:first-child{border-top:0}.entrytop{display:flex;justify-content:space-between;align-items:center;gap:8px}.muted{font-size:13px;color:#64748b;margin-top:5px}.pill{background:#cffafe;color:#155e75;border-radius:20px;padding:5px 9px;font-size:12px;white-space:nowrap}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}.hint{font-size:12px;color:#64748b;line-height:1.6}
+footer{text-align:center;color:#94a3b8;font-size:11px;padding:12px 0 28px}
+</style>
+</head>
+<body>
+<header><h1>勤怠メモ</h1><p>自分専用・月給制｜勤務記録はこのiPhone内に保存</p></header>
+
+<section class="card">
+<h2>勤務を記録</h2>
+<div class="field"><label for="workDate">勤務日</label><input id="workDate" type="date"></div>
+<div class="grid">
+ <div class="field"><label for="start">出勤</label><input id="start" type="time" value="07:00"></div>
+ <div class="field"><label for="end">退勤</label><input id="end" type="time" value="17:00"></div>
+</div>
+<div class="field"><label for="breakMin">実際の休憩（分）</label><input id="breakMin" type="number" min="0" step="5" value="120"></div>
+<div class="field"><label for="note">備考・現場名（任意）</label><textarea id="note" placeholder="例：○○邸の剪定／休憩が取れなかった"></textarea></div>
+<div class="stat"><small>この日の実働時間</small><strong id="preview">8時間00分</strong></div>
+<div style="height:12px"></div><button class="primary" id="save">この日の勤務を保存</button>
+<p class="hint">同じ日付をもう一度保存すると、その日の記録を上書きします。</p>
+</section>
+
+<section class="card">
+<h2>給与・集計設定</h2>
+<div class="grid">
+ <div class="field"><label for="salary">月給（額面・円）</label><input id="salary" type="number" min="0" value="370000"></div>
+ <div class="field"><label for="dailyHours">所定労働時間（時間/日）</label><input id="dailyHours" type="number" min="1" max="24" step=".5" value="8"></div>
+</div>
+<div class="field"><label for="month">集計する月</label><input id="month" type="month"></div>
+<div class="stats">
+ <div class="stat"><small>出勤日数</small><strong id="days">0日</strong></div>
+ <div class="stat"><small>実働合計</small><strong id="total">0時間</strong></div>
+ <div class="stat"><small>所定時間超の参考値</small><strong id="overtime">0時間</strong></div>
+ <div class="stat"><small>設定月給（額面）</small><strong id="salaryView">370,000円</strong></div>
+</div>
+<p class="hint">「所定時間超」は単純な参考集計です。法定時間外労働・割増賃金の確定には、勤務制度、休日、変形労働時間制などの確認が必要です。月給から手取り額を確定する機能ではありません。</p>
+</section>
+
+<section class="card">
+<div class="entrytop"><h2 style="margin:0">勤務履歴</h2><span class="pill" id="recordCount">0件</span></div>
+<div id="records" class="muted" style="margin-top:12px">この月の記録はありません。</div>
+</section>
+
+<section class="card">
+<h2>バックアップ・データ移行</h2>
+<div class="actions">
+<button class="secondary" id="csv">CSVを書き出す</button>
+<button class="secondary" id="json">バックアップ保存</button>
+</div>
+<div style="height:9px"></div>
+<label for="restore">バックアップから復元</label><input id="restore" type="file" accept="application/json">
+<p class="hint">端末の故障・機種変更に備えて、定期的にバックアップを保存してください。データは自動でサーバーには送信されません。</p>
+</section>
+<footer>勤怠メモ｜個人用記録ツール</footer>
+<script src="app.js"></script>
+</body></html>
